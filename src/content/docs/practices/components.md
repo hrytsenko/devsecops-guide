@@ -7,20 +7,20 @@ sidebar:
 
 Design each component with its threats, interfaces, and access as code.
 
-A component is the part of the software that one team designs, delivers, and runs on its own: its design models the threats that it faces and sets the requirements that it meets, declares the interfaces through which users and other components reach it, and decides what each user and component may do through them (see [OWASP SAMM]).
+A component is the part of the software that one team designs, delivers, and runs on its own: its design models the threats that it faces and chooses the controls that counter them, declares the interfaces through which users and other components reach it, and decides what each user and component may do through them (see [OWASP SAMM]).
 Every component goes through the same stages, so every change to it keeps its threats, interfaces, and access up to date, whether a person or an agent makes it.
 
 | Stage                   | Description                                                                      |
 | ----------------------- | -------------------------------------------------------------------------------- |
-| [Assess](#assess)       | Settle the threats that each component faces and the requirements that it meets. |
-| [Specify](#specify)     | Declare each interface and change it without breaking its consumers.             |
+| [Assess](#assess)       | Settle the threats that each component faces and the controls that counter them. |
+| [Specify](#specify)     | Declare the interfaces that each component provides and keep them compatible.    |
 | [Authorize](#authorize) | Verify who is behind each request and what they may do.                          |
 
 The principles apply to the components themselves:
 
-- [Everything as code]: the threats, interfaces, and authorization of each component are files that change with its code.
+- [Everything as code]: the threats, interfaces, and access of each component are files that change with its code.
 - [Shift left]: people and agents settle the threats, interfaces, and access of each change while they make it.
-- [Zero trust]: each component verifies who is behind every request and allows only what its authorization model grants.
+- [Zero trust]: each component verifies who is behind every request and what they may do before it acts on it.
 
 ## Foundations
 
@@ -32,20 +32,20 @@ Trusting an identity that the gateway or the caller passes on is faster to start
 
 ### Designs
 
-Each component keeps its design in its repository next to its code: its threats in an [OWASP Threat Dragon] model, its requirements from [OWASP ASVS], its interfaces as [OpenAPI] documents and [gRPC] services, and its access in an [OpenFGA] authorization model.
+Each component keeps its design in its repository next to its code: its threats in an [OWASP Threat Dragon] model, its controls as [OWASP ASVS] requirements, its interfaces as [OpenAPI] documents and [gRPC] services, and its access in an [OpenFGA] authorization model.
 People and agents change the design in the same pull request as the code that it describes, and review both together.
 Keeping designs in a wiki is faster to start with, but lets them drift from the code that they describe.
 
 ## Assess
 
-The assess stage settles the threats that each component faces and the requirements that it meets.
+The assess stage settles the threats that each component faces and the controls that counter them.
 
-It applies [Everything as code] and [Shift left] and relies on [Explicit interface]: each component models its threats at the interfaces through which it's reached, updates the model with each change that alters them, and covers each requirement with a test, a rule, or a policy of the platform.
+It applies [Everything as code] and [Shift left] and relies on [Explicit interface]: each component models its threats at the interfaces through which it's reached, updates the model with each change that alters them, and covers each control with a test, a rule, or a policy of the platform.
 
 ### Model threats
 
 Model the threats to each component with STRIDE in an [OWASP Threat Dragon] diagram of its interfaces, data stores, and trust boundaries.
-Update the model in the pull request of each change that adds an interface, a data store, or a call across a trust boundary, and draft each update with an agent that follows the threat modeling skill from the shared repository.
+Update the model with each change that adds an interface, a data store, or a call across a trust boundary.
 Record a mitigation in the model for each threat, or open an issue for it in the component's repository.
 
 ### Choose controls
@@ -55,41 +55,43 @@ Cover each requirement and each mitigation in its threat model with a test of th
 
 ## Specify
 
-The specify stage declares each interface and changes it without breaking its consumers.
+The specify stage declares the interfaces that each component provides and keeps them compatible.
 
 It applies [Everything as code] and [Shift left] and relies on [Explicit interface]: each interface is a specification in its component's repository, checked where each change is made, and each change to it stays compatible with its consumers, so its component deploys and rolls back on its own.
 
 ### Declare interfaces
 
-Declare every interface of each component that users reach as an [OpenAPI] document, and every interface that only other components call as a [gRPC] service, each with the schemas of its requests and responses and the scopes that each operation requires for a user.
-Register each specification as an API of the component in the [Backstage] software catalog.
-Generate the component's server interfaces and its consumers' clients from each [OpenAPI] document with [OpenAPI Generator], and lint the document with [Spectral] against the shared rulesets.
-Generate them from each [gRPC] service, lint it against the shared rulesets, and check it for breaking changes against the main branch with [Buf].
+Declare every interface of each component that users reach as an [OpenAPI] document, and every interface that only other components call as a [gRPC] service, each with the schemas of its requests and responses and the scopes that each operation requires.
+Register each specification in the [Backstage] software catalog as an API that the component provides.
+Lint each [OpenAPI] document with [Spectral] and each [gRPC] service with [Buf], against the shared rulesets.
+Generate the component's server interfaces and its consumers' clients from each [OpenAPI] document with [OpenAPI Generator] and from each [gRPC] service with [Buf].
 
 ### Version interfaces
 
-Keep each change to an interface backward compatible, and ship each breaking change as a new major version of the interface that the component serves beside the old one.
+Keep each change to an interface backward compatible, and check each [gRPC] service for breaking changes with [Buf].
+Ship each breaking change as a new major version of the interface, and serve it beside the old one.
 Mark the operations of each old version as deprecated in its specification, and remove them once no consumer's contract in the [Pact] broker uses them and the component's metrics show no calls to them.
 
 ## Authorize
 
 The authorize stage verifies who is behind each request and what they may do.
 
-It applies [Everything as code], [Shift left], and [Zero trust] and relies on [Explicit interface] and [External state]: each component authenticates every request at its interface rather than trusting its caller, and authorizes it against relations that a backing service holds and an authorization model in its repository, tested where each change is made.
+It applies [Everything as code], [Shift left], and [Zero trust] and relies on [Explicit interface] and [External state]: each component authenticates every request at its interface rather than trusting its caller, and authorizes it using the user relations that a backing service holds and the authorization model and grants from its repository, tested where each change is made.
 
 ### Authenticate requests
 
-Validate in each component the [OAuth 2.0] access token of each request that it serves for a user, and accept only tokens that the users' identity provider issued for that component, with the scopes that the request's operation requires.
-For each call that a component makes to another component for the user, exchange the token through [OAuth 2.0] token exchange for one issued for that component.
-Take the identity of each call without a user from the service account that the environment verified for it, not from an identity that the caller passes on.
+For each user request, validate that its [OAuth 2.0] access token was issued for the component and has the scopes that the operation requires.
+For each call to another component on behalf of the user, exchange the token through [OAuth 2.0] token exchange for one issued for that component.
+For each request without a user, take the caller's identity from the service account that the environment verified for it.
 
 ### Authorize requests
 
-Declare the authorization model of each component in [OpenFGA], as the relations that its users and its consumers' service accounts can have to its resources, and declare next to it the relations that it grants to its consumers' service accounts.
-Write both from the component on each deployment to its own [OpenFGA] store, which the platform offers as a backing service.
+Declare in an [OpenFGA] authorization model how users and other components can use the resources of each component.
+Declare next to it the access that the component grants to each of its consumers.
+Test the allowed and denied cases of the model with the [OpenFGA] CLI on each change, and require a person from the owning team to approve each change to the authorization model and its grants.
+On each deployment, write both from the component to its own [OpenFGA] store, which the platform offers as a backing service.
 Write the relations of its users to the store from the component as its resources change.
-Check each request against the store in the component before acting on it, and deny the request when the store doesn't allow it or the check can't complete.
-Test the allowed and denied cases of the model with the [OpenFGA] CLI on each change, and require a person from the owning team to approve each change to the model and its grants through the code owners file.
+Check each request against the store in the component, and act on it only when the store allows it.
 
 ## References
 
@@ -110,7 +112,7 @@ Code tools:
 - [OWASP Threat Dragon][]: threat modeling tool.
 - [OpenAPI Generator][]: OpenAPI code generator.
 - [Spectral][]: OpenAPI linter.
-- [Buf][]: gRPC linter and code generator.
+- [Buf][]: gRPC toolchain.
 - [Pact][]: contract testing tool.
 
 Platform tools:
