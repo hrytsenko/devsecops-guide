@@ -1,11 +1,11 @@
 ---
 title: Pipelines
-description: Move each change from commit to production through one automated path.
+description: Move each change along one automated path to production.
 sidebar:
   order: 2
 ---
 
-Move each change from commit to production through one automated path.
+Move each change along one automated path to production.
 
 A pipeline takes each change that a team proposes, merges it into the main branch, builds it into a verified package, deploys that package to each environment, promotes it from one environment to the next, and releases its functionality to users (see [NIST SP 800-204D]).
 Every component goes through the same stages, so the same controls apply to every change, whether a person or an agent made it.
