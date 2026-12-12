@@ -1,0 +1,75 @@
+# Topology: teams own components, which use the platform, and the platform team owns the platform, which includes pipelines and environments.
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 24
+  }
+}
+
+classes: {
+  group: {
+    style: {
+      fill: "#ffffff"
+      stroke: "#3447b3"
+      font-color: "#3447b3"
+      font-size: 22
+      bold: false
+      border-radius: 8
+    }
+  }
+  part: {
+    width: 200
+    height: 64
+    style: {
+      fill: "#ffffff"
+      stroke: "#3447b3"
+      font-color: "#3447b3"
+      font-size: 22
+      bold: false
+      border-radius: 8
+    }
+  }
+  neighbor: {
+    width: 150
+    height: 64
+    style: {
+      fill: "#ffffff"
+      stroke: "#3447b3"
+      stroke-dash: 2
+      font-color: "#1f2a6b"
+      font-size: 20
+      bold: false
+      border-radius: 8
+    }
+  }
+  flow: {
+    style: {
+      stroke: "#3447b3"
+      font-color: "#1f2a6b"
+      font-size: 20
+    }
+  }
+}
+
+# A grid keeps each team above what it owns, which a layered layout can't do with an arrow between the bottom cells.
+grid-rows: 2
+grid-columns: 2
+horizontal-gap: 200
+vertical-gap: 100
+
+teams: Teams {class: neighbor}
+platform-team: Platform team {class: neighbor}
+components: Components {class: part}
+
+platform: Platform {
+  class: group
+  grid-rows: 2
+  grid-gap: 24
+  pipelines: Pipelines {class: part}
+  environments: Environments {class: part}
+}
+
+teams -> components: own {class: flow}
+platform-team -> platform: owns {class: flow}
+components -> platform: use {class: flow}

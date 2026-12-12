@@ -17,6 +17,9 @@ src/content/docs/
     pipelines.md     # from commit to release
     environments.md  # from isolation to recovery
     platform.md      # from offering to evolution
+src/assets/diagrams/
+  <diagram>.d2       # diagram specification
+  <diagram>.svg      # rendered diagram
 deck/
   index.md           # slides
 ```
@@ -27,6 +30,7 @@ deck/
 npm install
 npm run guide               # run guide
 npm run deck                # run deck
+npm run diagrams            # render diagrams
 npm run build               # build guide and deck
 pre-commit install          # install hooks
 pre-commit run --all-files  # run hooks

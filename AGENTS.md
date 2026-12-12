@@ -4,7 +4,7 @@ See [README.md](README.md) for the content layout and how to build the site and 
 
 ## Vision
 
-The guide is for senior engineers and above who build DevSecOps in their organizations. It is a starting point, not a complete reference: it skips basics its readers know, and picks one option where the industry offers several. It includes only approaches and tools that major companies adopt and document.
+The guide is for senior engineers and above who build DevSecOps in their organizations. It is an opinionated path, not a complete reference: it skips basics its readers know, and picks one option where the industry offers several. It includes only approaches and tools that major companies adopt and document.
 
 ## Content
 
@@ -36,10 +36,16 @@ Name and link only industry-wide FOSS tools, open standards, frameworks, and gui
 
 When you name a feature, resource, or subproject together with its tool, link the tool and write the rest in prose, such as [Istio] CNI agent, [Tekton] chains controller, or [Kubernetes] network policies. A subproject with a name of its own, such as Alertmanager in Prometheus or Cosign in Sigstore, keeps its own link.
 
+## Diagrams
+
+A page can have a diagram where a relation is clearer drawn than told. A diagram illustrates what its page says and adds no claim, concept, step, or tool that the page doesn't have. Solid boxes are what the diagram is about, and dashed boxes are what they work with.
+
+A diagram is a D2 specification and the SVG rendered from it: change the specification, render the SVG, and commit both. Rename or remove them together.
+
 ## Slides
 
 The deck presents the guide, which people then read on their own. A slide isn't a copy of a page but serves the presentation: it can reword, summarize, and reorder the content, but it can't contradict or extend it. When a slide needs something that the guide doesn't say, the guide changes first, and when the guide changes, the slides that depend on it change too.
 
-Extending means adding a claim, a concept, a step, or a tool that the guide doesn't have. Other wording is free where it makes a slide clearer or fits its layout. A summary keeps the conditions that a statement depends on, because without them it can contradict the guide.
+Extending means adding a claim, a concept, a step, or a tool that the guide doesn't have. Other wording is free where it makes a slide clearer or fits its layout. A summary keeps the conditions that a statement depends on, because without them it can contradict the guide. A slide shows diagrams from the guide, never its own.
 
 The deck is slides-first: the presenter reads the content from the slides, not from speaker notes.

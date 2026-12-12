@@ -25,6 +25,16 @@ An opinionated guide for senior engineers who build DevSecOps in their organizat
 
 ---
 
+<!-- _header: Model -->
+
+# Topology
+
+Each team owns its components, and the platform team owns the platform, which provides pipelines and environments to every team.
+
+![h:380 Topology: teams own components, which use the platform, and the platform team owns the platform, which includes pipelines and environments.](../src/assets/diagrams/topology.svg)
+
+---
+
 <!-- _header: Principles -->
 
 # DevSecOps principles

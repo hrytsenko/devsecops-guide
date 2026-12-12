@@ -9,3 +9,8 @@
 .hero .copy > * {
 	max-width: none;
 }
+
+/* Diagrams have a white background: round their corners for dark mode. */
+.sl-markdown-content img {
+	border-radius: 0.5rem;
+}

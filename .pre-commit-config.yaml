@@ -21,3 +21,10 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+
+      - id: diagrams
+        name: diagrams
+        entry: node scripts/diagrams.mjs --check
+        language: system
+        pass_filenames: false
+        always_run: true
