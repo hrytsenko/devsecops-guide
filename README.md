@@ -8,7 +8,7 @@ Published at [DevSecOps Guide](https://hrytsenko.github.io/devsecops-guide/).
 
 ```text
 src/content/docs/
-  index.mdx          # delivery model that every page follows
+  index.mdx          # delivery model and its adoption
   principles/        # what every practice rests on
     devsecops.md     # how teams deliver and run software
     cloud-native.md  # what a component does so the platform can run it
@@ -17,13 +17,17 @@ src/content/docs/
     pipelines.md     # from commit to release
     environments.md  # from isolation to recovery
     platform.md      # from offering to evolution
+deck/
+  index.md           # slides
 ```
 
 ## Develop
 
 ```sh
 npm install
-npm run dev                 # run at http://localhost:4321/devsecops-guide/
+npm run guide               # run guide
+npm run deck                # run deck
+npm run build               # build guide and deck
 pre-commit install          # install hooks
 pre-commit run --all-files  # run hooks
 ```

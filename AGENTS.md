@@ -1,6 +1,6 @@
 # Agent instructions
 
-See [README.md](README.md) for the content layout and how to build the site.
+See [README.md](README.md) for the content layout and how to build the site and the deck.
 
 ## Vision
 
@@ -10,7 +10,7 @@ The guide is for senior engineers and above who build DevSecOps in their organiz
 
 ### Model
 
-The [home page](src/content/docs/index.mdx) describes the model of delivery that grounds the guide. Use its terms on every page and keep every page consistent with it. When content needs something the model doesn't allow, change the model rather than work around it.
+The [home page](src/content/docs/index.mdx) describes the model of delivery that grounds the guide, and where to start adopting it. Use its terms on every page and keep every page consistent with it. When content needs something the model doesn't allow, change the model rather than work around it.
 
 ### Principles
 
@@ -35,3 +35,11 @@ Practices balance a grounded path against readability. Keep a detail only if lea
 Name and link only industry-wide FOSS tools, open standards, frameworks, and guides. A framework or guide qualifies when an organization, such as a standards body, a foundation, or a company, publishes it openly and maintains it. Don't link to guides or blogs of individual authors, or to marketing content, however well known they are.
 
 When you name a feature, resource, or subproject together with its tool, link the tool and write the rest in prose, such as [Istio] CNI agent, [Tekton] chains controller, or [Kubernetes] network policies. A subproject with a name of its own, such as Alertmanager in Prometheus or Cosign in Sigstore, keeps its own link.
+
+## Slides
+
+The deck presents the guide, which people then read on their own. A slide isn't a copy of a page but serves the presentation: it can reword, summarize, and reorder the content, but it can't contradict or extend it. When a slide needs something that the guide doesn't say, the guide changes first, and when the guide changes, the slides that depend on it change too.
+
+Extending means adding a claim, a concept, a step, or a tool that the guide doesn't have. Other wording is free where it makes a slide clearer or fits its layout. A summary keeps the conditions that a statement depends on, because without them it can contradict the guide.
+
+The deck is slides-first: the presenter reads the content from the slides, not from speaker notes.
