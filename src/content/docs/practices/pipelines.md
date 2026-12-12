@@ -7,7 +7,7 @@ sidebar:
 
 Move each change along one automated path to production.
 
-A pipeline takes each change that a team proposes, merges it into the main branch, builds it into a verified package, deploys that package to each environment, promotes it from one environment to the next, and releases its functionality to users (see [NIST SP 800-204D]).
+A pipeline takes each change that a team proposes, merges it into the main branch, builds it into a verified package, deploys that package to environments, and releases it through them to users (see [NIST SP 800-204D]).
 Every component goes through the same stages, so the same controls apply to every change, whether a person or an agent made it.
 
 | Stage               | Description                                                       |
@@ -15,8 +15,7 @@ Every component goes through the same stages, so the same controls apply to ever
 | [Merge](#merge)     | Decide how changes enter the main branch.                         |
 | [Build](#build)     | Turn each change into the package that every environment runs.    |
 | [Deploy](#deploy)   | Provision each environment and run what its repositories declare. |
-| [Promote](#promote) | Move each verified package through environments to production.    |
-| [Release](#release) | Expose the functionality of each new version to users.            |
+| [Release](#release) | Move each new version through environments to users.              |
 
 The principles apply to the pipelines themselves:
 
@@ -66,7 +65,7 @@ It applies [Shift left] and [Zero trust] and relies on [Explicit interface]: eac
 
 Run in [pre-commit] hooks every check that analyzes changes in the pipeline, with the same rulesets.
 Merge small changes at least daily into the protected main branch through pull requests, and keep unfinished functionality behind feature flags.
-Require an approval from a person or an agent other than the author on every pull request except those that promote an image to an environment.
+Require an approval from a person or an agent other than the author on every pull request except promotions of a component's image.
 Require a person from the owning team to approve changes to the shared repository and to sensitive paths that a code owners file assigns to the team, such as policies, composite resources, agent instructions, and accepted findings.
 Pin dependencies in lock files, base images by digest, and [Tekton] tasks and tools by version, and open update pull requests for each of them with [Renovate].
 
@@ -129,45 +128,26 @@ Declare there the infrastructure of each component in each environment, such as 
 Declare there each component's image digest and configuration for each environment in a [Kustomize] overlay, and its feature flags in [flagd] definitions, and sync them with [Argo CD], with automated pruning and self-healing.
 Sync each component's secrets from the organization's secret store into its namespace with [ESO], and keep them out of every environment repository.
 
-## Promote
-
-The promote stage moves each verified package through environments to production.
-
-It applies [Zero trust] and [Closed loop] and relies on [Portable package] and [Explicit interface]: the same image moves from one environment to the next only through verified promotions, a component's image enters each only when it's compatible with every component deployed there, and a failed rollout returns to the image that the environment ran before.
-
-### Promote images
-
-Promote each image from a task in the platform team's templates that opens a pull request with its digest in an environment's overlay when the [Pact] broker confirms that it's compatible with every component deployed there.
-Promote it to the first environment after it's signed and attested, and to each next environment after it rolls out and passes smoke tests with [Playwright] in the current one and, in pre-production, a dynamic scan with [ZAP].
-Promote each imported image and each [Crossplane] package that an environment runs the same way, without the [Pact] broker check.
-Record in the [Pact] broker each version that runs in an environment, from the task that runs its smoke tests there, before they start.
-Roll back an image from the promotion task, as a promotion of the digest that the environment ran before, when its rollout or smoke tests fail, or when its owning team asks.
-
-### Verify promotions
-
-Verify on each pull request to an environment repository that only promotion commits set or update image digests, that a promotion task signed each of them with [Gitsign], and that they change nothing else.
-Verify that each new digest is one that the previous environment runs or that this environment ran before.
-In the first environment, verify instead with [Cosign] that the [Tekton] chains controller signed it with [SLSA] provenance naming the main branch of its source repository, or that the platform team's import pipeline signed it.
-Merge each promotion automatically without an approval when its required checks pass, in every environment including production.
-
 ## Release
 
-The release stage exposes the functionality of each new version to users.
+The release stage moves each new version through environments to users.
 
-It applies [Closed loop] and relies on [External state] and [Built-in telemetry]: each new version runs beside the stable one on the same state, signals that every component emits the same way decide whether a rollout continues or rolls back, and delivery metrics return to the team that owns each component.
+It applies [Zero trust] and [Closed loop] and relies on [Portable package], [Explicit interface], [External state], and [Built-in telemetry]: the same image moves to the next environment only through verified promotions and only when it's compatible with every component there, each new version runs beside the stable one on the same state and rolls out only as far as its standard signals allow, and delivery metrics return to each team.
 
-### Flag features
+### Promote components
 
-Ship new functionality turned off behind feature flags that the component reads through [OpenFeature].
-Define each flag and its targeting rules, and serve them with [flagd].
-Turn each flag on for selected users by changing its targeting rules, compare the metrics of its variants in [Prometheus], and then turn it on for every user.
-Remove each flag from the code and from the environment repository once its functionality reaches every user.
+Promote each component's image with a task from the platform team's templates that opens a pull request with its digest in an environment's overlay when the [Pact] broker confirms that it's compatible with every component deployed there, and record in the broker each version once it rolls out.
+Promote it to the first environment once it's signed and attested, and to each next one once it rolls out and passes smoke tests with [Playwright] in the current one and, in pre-production, a dynamic scan with [ZAP].
+Roll back a component by promoting the digest that the environment ran before, when its rollout or smoke tests fail or its owning team asks.
+Check on every pull request to an environment repository that only commits of a promotion task change the image digests in components' overlays, and that these commits change nothing else.
+Check that the previous environment runs each new digest or this one ran it before, and in the first environment, verify instead with [Cosign] that each new image has [SLSA] provenance from the main branch of its source repository.
+Merge each promotion automatically when these checks pass, including in production.
 
-### Release canaries
+### Control releases
 
-Release each new version as a canary with [Argo Rollouts], and shift traffic to it from users and from other components through [Istio].
-Keep each database schema change compatible with the stable version, and ship it in an earlier version than the code that depends on it.
-Define the success criteria of each canary increment as [Prometheus] queries in an [Argo Rollouts] analysis template that compare the canary with the stable version.
+Keep each database schema change compatible with the stable version that runs beside the new one, and ship it in an earlier version than the code that depends on it (see [DORA]).
+Ship new functionality turned off behind feature flags that the component reads through [OpenFeature] from [flagd], turn each flag on for selected users through its targeting rules, and turn it on for every user after comparing its variants in [Prometheus].
+Release each new version as a canary with [Argo Rollouts], shift traffic to it from users and from other components through [Istio], and compare each increment with the stable version through [Prometheus] queries in an [Argo Rollouts] analysis template.
 Send the result of each rollout to the team that owns the component through [Argo Rollouts] notifications.
 
 ### Measure delivery

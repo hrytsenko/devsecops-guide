@@ -86,8 +86,7 @@ Move each change along one automated path to production.
 - **Merge.** Decide how changes enter the main branch.
 - **Build.** Turn each change into the package that every environment runs.
 - **Deploy.** Provision each environment and run what its repositories declare.
-- **Promote.** Move each verified package through environments to production.
-- **Release.** Expose the functionality of each new version to users.
+- **Release.** Move each new version through environments to users.
 
 Every component goes through the same stages, so the same controls apply to every change, whether a person or an agent made it.
 

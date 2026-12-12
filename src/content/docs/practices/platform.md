@@ -90,7 +90,8 @@ Plan each change to a capability from the issues that teams open about it in the
 Keep each composite resource definition backward compatible, and ship each breaking change as a new definition that runs beside the old one.
 Deprecate each old definition through a new admission policy, and remove it once no composite resource uses it.
 Leave deletion out of the [Crossplane] management policies of each composed resource that holds state, such as a database or a bucket, and delete it only when its component retires and its retention period ends.
-Upgrade every cluster to each new [Kubernetes] minor version before its current version leaves support, environment by environment in the order of promotion.
+Roll out each change to a capability, and each upgrade of a cluster or of its platform components, environment by environment in the order of promotion.
+Upgrade every cluster to each new [Kubernetes] minor version before its current version leaves support.
 
 ### Change controls
 
