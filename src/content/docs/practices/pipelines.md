@@ -92,20 +92,25 @@ The build stage turns each change into the package that every environment runs.
 
 It applies [Zero trust] and relies on [Portable package]: every later stage verifies the package rather than trusting it (see [NIST SP 800-190]), and the pipeline builds it once for every environment.
 
+### Import images
+
+Import each third-party image, such as a base image or a platform component, by digest through a [Harbor] proxy cache, in a pipeline of the platform team that verifies its publisher's signature with [Cosign] where the publisher signs it.
+Generate an SBOM of each imported image with [Syft] in [SPDX] format, and scan it with [Grype] before pushing the image.
+Attest each imported image's SBOM and sign the image with [Cosign].
+
 ### Build images
 
-Build each merged change to a component into an [OCI] image with [Buildah] from a [Distroless] base image pinned by digest, in an unprivileged task from the platform team's templates.
-Build each merged change to the platform team's compositions into a [Crossplane] package with the [Crossplane] CLI, as an [OCI] image in the same kind of task.
+Build each merged change to a component into an [OCI] image with [Buildah] from an imported [Distroless] base image pinned by digest, in an unprivileged task from the platform team's templates.
+Build each merged change to the platform team's compositions into an [OCI] image of a [Crossplane] package with the [Crossplane] CLI, in an unprivileged task from the same templates.
 Generate an SBOM of each image with [Syft] in [SPDX] format, and scan it with [Grype] before pushing the image.
 Attest each image's SBOM with [Cosign] in another task from those templates, with its own service account.
 Sign each image and attest its [SLSA] provenance in [in-toto] format with the [Tekton] chains controller.
 
 ### Store images
 
-Store each image with its signatures, SBOM, and provenance in [Harbor].
-Grant push access to a component's [Harbor] project only to that component's pipeline, and pull access only to environments and to the tasks that verify or rescan its images, through [Harbor] robot accounts.
-Import each third-party image, such as a base image or a platform component, by digest through a [Harbor] proxy cache, in a pipeline of the platform team that verifies its publisher's signature with [Cosign] where the publisher signs it.
-Generate, scan, and attest an SBOM of each imported image as for the organization's own images, sign it with [Cosign], store it in a [Harbor] project of the platform team, and pull it in builds and environments only from there.
+Store each imported image with its signatures and SBOM in a [Harbor] project of the platform team, and pull it in builds and clusters only from there.
+Store each image of a component or of the platform team's compositions with its signatures, SBOM, and provenance in the [Harbor] project of that component or of the compositions.
+Grant push access to each such project only to the pipeline that builds its images, and pull access only to the clusters that use them and to the tasks that verify or rescan them, through [Harbor] robot accounts.
 Rescan daily with [Grype] the SBOM of each image that an environment repository declares, and for each new finding that the shared rulesets block, open an issue in the repository that the image comes from.
 
 ## Deploy
