@@ -115,20 +115,19 @@ The deploy stage provisions each environment and runs what its repositories decl
 
 It applies [Everything as code] and [Zero trust] and relies on [External configuration]: each environment reconciles with the state that its repositories declare, admits only signed images, and gives every component its own configuration and credentials.
 
-### Reconcile infrastructure
-
-Install the platform team's compositions as [Crossplane] packages in the pipeline clusters and in each environment, together with the providers and functions that they use, each pinned by digest.
-Declare the infrastructure of each component in each environment, such as its databases and buckets, as [Crossplane] composite resources, and sync them with [Argo CD].
-Reconcile the resources that they compose with [Crossplane] in each environment's own clusters, under credentials for that environment's cloud accounts only.
-Sync each component's pipeline resources and each environment's clusters with [Argo CD] the same way, and reconcile them with [Crossplane] in the pipeline clusters.
-
 ### Reconcile environments
 
-Declare each component's image digest and environment-specific configuration for each environment in a [Kustomize] overlay, and sync the overlays and [flagd] definitions with [Argo CD] with automated pruning and self-healing.
-Restrict each team's [Argo CD] project to the team's own namespaces and deny it the managed resources of [Crossplane] providers, and allow cluster-scoped resources and [Kyverno] policy exceptions only in the platform team's project.
-Sync secrets into each environment from the organization's secret store with [ESO], and keep them out of every environment repository.
-Enforce the platform team's admission policies in each environment with [Kyverno].
-Admit only images from the organization's [Harbor] that are referenced by digest, attested with an SBOM, and signed either by the [Tekton] chains controller, with [SLSA] provenance that names their source repository, or by the platform team's import pipeline.
+Declare in the platform team's environment repository the platform components of every pipeline and environment cluster, including the [Crossplane] packages of the compositions and the providers and functions that they use, and sync them with [Argo CD].
+Declare there every environment cluster as [Crossplane] composite resources, sync them with [Argo CD] into the pipeline clusters, and provision them with [Crossplane] from those clusters.
+Declare there the [Kyverno] admission policies of each environment, such as one that admits only signed images from the organization's registry, and sync them with [Argo CD].
+Declare there an [Argo CD] project for each team that allows only the team's own namespaces and denies [Kyverno] policy exceptions and the managed resources of [Crossplane] providers.
+
+### Reconcile components
+
+Declare in each team's environment repository the pipeline resources of each of its components as [Crossplane] composite resources, sync them with [Argo CD] into the pipeline clusters, and provision them with [Crossplane] from those clusters.
+Declare there the infrastructure of each component in each environment, such as its backing services, as [Crossplane] composite resources, sync them with [Argo CD] into that environment's clusters, and provision them with [Crossplane] from those clusters, under credentials for its cloud accounts only.
+Declare there each component's image digest and configuration for each environment in a [Kustomize] overlay, and its feature flags in [flagd] definitions, and sync them with [Argo CD], with automated pruning and self-healing.
+Sync each component's secrets from the organization's secret store into its namespace with [ESO], and keep them out of every environment repository.
 
 ## Promote
 
