@@ -64,27 +64,23 @@ It applies [Shift left] and [Zero trust] and relies on [Explicit interface]: eac
 
 ### Control changes
 
-Merge small changes into the main branch at least daily, and keep unfinished functionality behind feature flags.
 Run in [pre-commit] hooks every check that analyzes changes in the pipeline, with the same rulesets.
-Protect the main branch: require a pull request and the required pipeline checks, and block direct and force pushes.
+Merge small changes at least daily into the protected main branch through pull requests, and keep unfinished functionality behind feature flags.
 Require an approval from a person or an agent other than the author on every pull request except those that promote an image to an environment.
-Assign reviewers by path in a code owners file, and require a person from the owning team to approve changes to sensitive paths, such as pipeline templates, policies, compositions, composite resources, and accepted findings.
+Require a person from the owning team to approve changes to the shared repository and to sensitive paths that a code owners file assigns to the team, such as policies, composite resources, agent instructions, and accepted findings.
 Pin dependencies in lock files, base images by digest, and [Tekton] tasks and tools by version, and open update pull requests for each of them with [Renovate].
 
 ### Analyze changes
 
-Scan each change for credentials with [Gitleaks].
-Run static analysis on source code with [Semgrep], scan dependencies with [Grype], and lint Dockerfiles with [Hadolint].
-Render with the [Crossplane] CLI the resources that each changed composite resource or composition composes, and post them as a pull request comment.
+Run static analysis on source code with [Semgrep], scan for credentials with [Gitleaks], scan dependencies with [Grype], and lint Dockerfiles with [Hadolint].
+Render the composed resources of each changed composite resource or composition with the [Crossplane] CLI, and post them as a pull request comment.
 Validate [Kubernetes] manifests, including the rendered resources, with the [Kyverno] CLI against the environments' admission policies.
-Review each change with an agent that loads instructions from the [AGENTS.md] files of the main branch and [Agent Skills] from the shared repository, and post its findings as pull request comments.
+Review each change with an agent that uses the review [Agent Skills] from the shared repository, and post its findings as pull request comments.
 
-### Test changes
+### Test contracts
 
-Build each change and run its tests.
-Define what each consumer expects from the components it calls as [Pact] contracts in its tests, and publish them from each change to the [Pact] broker.
-Verify each provider change against the contracts from its consumers' main branches and from every version deployed in an environment, and publish the results to the [Pact] broker.
-Verify the provider's main branch against each changed contract from a [Pact] broker webhook, and block the consumer's change until the verification passes.
+Define what each consumer expects from the components it calls as [Pact] contracts in its tests, publish them from each change to the [Pact] broker, and block the change until a [Pact] broker webhook verifies every changed contract against the main branch of each provider.
+Verify each provider change against the contracts of its consumers' main branches and deployed versions, and publish the results to the [Pact] broker.
 
 ## Build
 
@@ -100,7 +96,7 @@ Attest each imported image's SBOM and sign the image with [Cosign].
 
 ### Build images
 
-Build each merged change to a component into an [OCI] image with [Buildah] from an imported [Distroless] base image pinned by digest, in an unprivileged task from the platform team's templates.
+Build each merged change to a component into an [OCI] image with [Buildah] from an imported [Distroless] base image, in an unprivileged task from the platform team's templates.
 Build each merged change to the platform team's compositions into an [OCI] image of a [Crossplane] package with the [Crossplane] CLI, in an unprivileged task from the same templates.
 Generate an SBOM of each image with [Syft] in [SPDX] format, and scan it with [Grype] before pushing the image.
 Attest each image's SBOM with [Cosign] in another task from those templates, with its own service account.
@@ -201,7 +197,6 @@ Standards:
 - [SARIF][]: analysis findings.
 - [OpenVEX][]: vulnerability statements.
 - [OpenFeature][]: feature flags.
-- [AGENTS.md][]: agent instructions.
 - [Agent Skills][]: agent skills.
 
 Code tools:
@@ -273,7 +268,6 @@ Telemetry tools:
 [SARIF]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
 [OpenVEX]: https://openvex.dev/
 [OpenFeature]: https://openfeature.dev/
-[AGENTS.md]: https://agents.md/
 [Agent Skills]: https://agentskills.io/
 
 [pre-commit]: https://pre-commit.com/
