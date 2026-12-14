@@ -54,7 +54,8 @@ It applies [Self-service] and [Zero trust] and relies on [External configuration
 Define each component's pipeline as a capability that composes its [Tekton] triggers, its service accounts, and its [Harbor] project with robot accounts.
 Define each component's part of an environment as a capability that composes the service account, resource quota, and default policies that the environment requires of it.
 Define each backing service that a component needs, such as a database or a bucket, as a capability with a few inputs, such as its size and version.
-Compose each one with encryption, private networking, backups on its environment's schedule, access only for its component's service account, egress to it from its component's namespace, and a secret with its endpoints in that namespace.
+Compose each one with encryption, backups on its environment's schedule, access only for its component's service account, and a secret with its endpoints in its component's namespace.
+Compose each managed one also with private networking and egress to it from its component's namespace.
 
 ### Publish capabilities
 

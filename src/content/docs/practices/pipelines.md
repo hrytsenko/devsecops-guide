@@ -124,8 +124,8 @@ Declare there an [Argo CD] project for each team that allows only the team's own
 ### Reconcile components
 
 Declare in each team's environment repository the pipeline resources of each of its components as [Crossplane] composite resources, sync them with [Argo CD] into the pipeline clusters, and provision them with [Crossplane] from those clusters.
-Declare there the infrastructure of each component in each environment, such as its backing services, as [Crossplane] composite resources, sync them with [Argo CD] into that environment's clusters, and provision them with [Crossplane] from those clusters, under credentials for its cloud accounts only.
-Declare there each component's image digest and configuration for each environment in a [Kustomize] overlay, and its feature flags in [flagd] definitions, and sync them with [Argo CD], with automated pruning and self-healing.
+Declare there the infrastructure of each component in each environment, such as its backing services, as [Crossplane] composite resources in its namespace, sync them with [Argo CD] into that environment's clusters, and provision them with [Crossplane] from those clusters, under credentials for its cloud accounts only.
+Declare there each component's image digest and configuration for each environment in a [Kustomize] overlay, and its feature flags in [flagd] definitions in its namespace, and sync them with [Argo CD], with automated pruning and self-healing.
 Sync each component's secrets from the organization's secret store into its namespace with [ESO], and keep them out of every environment repository.
 
 ## Release
@@ -146,7 +146,7 @@ Merge each promotion automatically when these checks pass, including in producti
 ### Control releases
 
 Keep each database schema change compatible with the stable version that runs beside the new one, and ship it in an earlier version than the code that depends on it (see [DORA]).
-Ship new functionality turned off behind feature flags that the component reads through [OpenFeature] from [flagd], turn each flag on for selected users through its targeting rules, and turn it on for every user after comparing its variants in [Prometheus].
+Ship new functionality turned off behind feature flags that the component reads through [OpenFeature] from its own [flagd] sidecar, turn each flag on for selected users through its targeting rules, and turn it on for every user after comparing its variants in [Prometheus].
 Release each new version as a canary with [Argo Rollouts], shift traffic to it from users and from other components through [Istio], and compare each increment with the stable version through [Prometheus] queries in an [Argo Rollouts] analysis template.
 Send the result of each rollout to the team that owns the component through [Argo Rollouts] notifications.
 

@@ -46,7 +46,7 @@ Sending signals from each component straight to its backends is faster to start 
 
 ### Clusters
 
-Each environment runs on [Kubernetes] clusters of its own, apart from the clusters that run pipelines and the platform's shared services, such as the signal backends.
+Each environment runs on [Kubernetes] clusters of its own, apart from the clusters that run pipelines and from the platform's shared services, such as the observability backends.
 The platform team runs [Istio], [Falco], [Velociraptor], and the [OpenTelemetry] collector in every one of these clusters, [Velero] in each environment's clusters, and [Chaos Mesh] in the pre-production clusters.
 Sharing clusters between environments is faster to start with, but lets a failure or a compromise in one environment reach production.
 
@@ -58,7 +58,7 @@ It applies [Zero trust] and relies on [External configuration] and [Explicit int
 
 ### Harden workloads
 
-Run each component in a namespace of its own in every environment, label the namespace with its team and component, and limit its resources with a resource quota.
+Run each component in a namespace of its own in every environment, together with its in-cluster backing services, label the namespace with its team and component, and limit its resources with a resource quota.
 Run the pods of every component under the restricted profile of the [Kubernetes] pod security standards, and only the platform team's node daemons, such as [Falco], the [OpenTelemetry] collector, and the [Istio] CNI agent, outside it.
 Run each agent, and each workload that runs code it didn't ship, in a [gVisor] sandbox through a [Kubernetes] runtime class.
 
